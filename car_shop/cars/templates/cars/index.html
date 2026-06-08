@@ -1,0 +1,371 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load car_filters %}
+
+{% block title %}Главная - Магазин поддержанных автомобилей{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero {
+        position: relative;
+        overflow: hidden;
+        min-height: 500px;
+    }
+    .garage-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(ellipse at center, 
+            rgba(0, 0, 0, 0) 0%, 
+            rgba(0, 0, 0, 0) 100%);
+        transition: all 1s ease;
+        z-index: 5;
+        pointer-events: none;
+    }
+    .garage-overlay.active {
+        background: radial-gradient(ellipse at center, 
+            rgba(0, 0, 0, 0.3) 0%, 
+            rgba(0, 0, 0, 0.6) 40%,
+            rgba(0, 0, 0, 0.9) 100%);
+        pointer-events: auto;
+    }
+    .garage-car {
+        position: absolute;
+        top: 65%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 6;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.6s ease;
+    }
+    .garage-car.show {
+        opacity: 1;
+    }
+    .garage-car-inner {
+        transform: scale(0.3);
+        opacity: 0;
+        transition: all 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .garage-car.show .garage-car-inner {
+        transform: scale(1);
+        opacity: 1;
+    }
+    .garage-car img {
+        width: 650px;
+        max-width: 90vw;
+        height: auto;
+        filter: brightness(0.7);
+    }
+    .hero-container {
+        position: relative;
+        z-index: 10;
+    }
+    .hero-content {
+        position: relative;
+        z-index: 10;
+    }
+    .hero-logo-wrapper {
+        position: relative;
+        z-index: 10;
+    }
+    .hero-logo-btn {
+        cursor: pointer;
+        transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        display: inline-block;
+    }
+    
+    .hero-logo-btn .logo-letter {
+        width: 100px;
+        height: 100px;
+        background: var(--gray-900);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 55px;
+        font-weight: 900;
+        color: white;
+        border: 3px solid var(--gray-900);
+        transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        user-select: none;
+        -webkit-user-select: none;
+    }
+    
+    .hero-logo-btn:hover .logo-letter {
+        transform: scale(1.08);
+    }
+    
+    /* Кнопка в углу после анимации */
+    .hero-logo-btn.moved {
+        position: fixed;
+        bottom: 80px;
+        right: 30px;
+        z-index: 1000;
+    }
+    
+    .hero-logo-btn.moved .logo-letter {
+        width: 55px;
+        height: 55px;
+        font-size: 28px;
+        border-radius: 12px;
+        background: rgba(128, 128, 128, 0.6);
+        color: #ffffff;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(5px);
+        animation: none;
+    }
+    
+    /* В тёмной теме — кнопка в углу белая с чёрной буквой */
+    [data-theme="dark"] .hero-logo-btn.moved .logo-letter {
+        background: rgba(255, 255, 255, 0.9);
+        color: #000000;
+        border: 2px solid rgba(0, 0, 0, 0.2);
+    }
+    
+    .hero-logo-hint {
+        text-align: center;
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 12px;
+        margin-top: 8px;
+        font-weight: 400;
+        transition: all 0.4s ease;
+    }
+    .hero-logo-btn.moved .hero-logo-hint {
+        opacity: 0;
+        font-size: 0;
+        margin-top: 0;
+    }
+
+        /* Кнопка в светлой теме — полупрозрачная */
+    [data-theme="light"] .hero-logo-btn.moved .logo-letter {
+        background: rgba(0, 0, 0, 0.3);
+        color: #ffffff;
+        border: 2px solid rgba(255, 255, 255, 0.4);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="garage-overlay" id="garageOverlay"></div>
+    <div class="garage-car" id="garageCar">
+        <div class="garage-car-inner">
+            <img src="{% static 'images/car.png' %}" alt="Автомобиль">
+        </div>
+    </div>
+    
+    <div class="container hero-container">
+        <div class="hero-content">
+            <h1>Найдите автомобиль <span>своей мечты</span></h1>
+            <p>Ваш путь к надежному автомобилю - Лежит через нас</p>
+            <div style="display: flex; gap: 12px;">
+                <a href="{% url 'catalog' %}" class="btn btn-primary" style="font-size: 16px; padding: 16px 32px;">
+                    Смотреть каталог
+                </a>
+                <a href="/deals/about/" class="btn btn-outline" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.3); color: white;">
+                    О компании
+                </a>
+            </div>
+            <div class="hero-stats" style="margin-top: 40px;">
+                <div class="hero-stat">
+                    <div class="hero-stat-value">30+</div>
+                    <div class="hero-stat-label">Автомобилей в наличии</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-value">100%</div>
+                    <div class="hero-stat-label">Юридическая чистота</div>
+                </div>
+            </div>
+        </div>
+        <div class="hero-image hero-logo-wrapper" id="heroLogoContainer">
+            <div class="hero-logo-btn" id="heroLogoBtn" onclick="toggleGarage(event)" title="Нажмите, чтобы увидеть автомобиль">
+                <div class="logo-letter">А</div>
+                <div class="hero-logo-hint">Нажми на меня!</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <div>
+            <h2 style="font-size: 28px; font-weight: 700; color: var(--gray-900);">Рекомендуемые автомобили</h2>
+            <p style="color: var(--gray-500); margin-top: 4px;">Лучшие предложения этого месяца</p>
+        </div>
+        <a href="{% url 'catalog' %}" class="btn btn-outline">Все автомобили →</a>
+    </div>
+    
+    {% if featured_cars %}
+    <div class="car-grid">
+        {% for car in featured_cars %}
+        <div class="car-card">
+            <a href="{% url 'car_detail' car.id %}" style="text-decoration: none; color: inherit;">
+                <div class="car-card-image">
+                    {% if car.image %}
+                    <img src="{{ car.image.url }}" alt="{{ car.brand.name }} {{ car.model }}">
+                    {% else %}
+                    <div style="height: 100%; background: var(--gray-200); display: flex; align-items: center; justify-content: center; font-size: 48px;">🚗</div>
+                    {% endif %}
+                    {% if car.discount > 0 %}
+                    <div class="car-card-badge">-{{ car.discount }}%</div>
+                    {% endif %}
+                </div>
+                <div class="car-card-body">
+                    <div class="car-card-title">{{ car.brand.name }} {{ car.model }}</div>
+                    <div class="car-card-details">
+                        {{ car.year }} год • {{ car.mileage|format_price }} км • {{ car.get_body_type_display }}
+                    </div>
+                    <div class="car-card-details">
+                        {{ car.get_transmission_display }} • {{ car.get_origin_display }}
+                    </div>
+                    <div class="car-card-price">
+                        {{ car.final_price|format_price }} ₽
+                        {% if car.discount > 0 %}
+                        <span class="old">{{ car.price|format_price }} ₽</span>
+                        {% endif %}
+                    </div>
+                    <div style="font-size: 13px; color: #D4A825;">
+                        ★ {{ car.average_rating }} ({{ car.reviews_count }} отзывов)
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="background: var(--white); border-radius: var(--radius); padding: 48px; text-align: center; border: 1px solid var(--gray-200);">
+        <p style="color: var(--gray-500);">На данный момент автомобили отсутствуют</p>
+    </div>
+    {% endif %}
+</div>
+
+<audio id="openSound" preload="auto">
+    <source src="{% static 'sounds/car-lock-sound-effect.mp3' %}" type="audio/mpeg">
+</audio>
+<audio id="closeSound" preload="auto">
+    <source src="{% static 'sounds/the-car-starts-and-quickly-leaves.mp3' %}" type="audio/mpeg">
+</audio>
+
+<script>
+    window.addEventListener('load', function() {
+        var openSound = document.getElementById('openSound');
+        var closeSound = document.getElementById('closeSound');
+        if (openSound) { openSound.load(); openSound.volume = 1.0; }
+        if (closeSound) { closeSound.load(); closeSound.volume = 1.0; }
+    });
+    
+    var isGarageOpen = false;
+    var themeSwitchTimeout = null;
+    
+    function playOpenSound() {
+        var audio = document.getElementById('openSound');
+        if (audio) {
+            audio.volume = 1.0;
+            audio.currentTime = 0;
+            audio.play().then(function() {
+                fadeOut(audio, 1500, 300);
+            }).catch(function(e) {});
+        }
+    }
+    
+    function playCloseSound() {
+        var audio = document.getElementById('closeSound');
+        if (audio) {
+            audio.volume = 1.0;
+            audio.currentTime = 0;
+            audio.play().then(function() {
+                fadeOut(audio, 1200, 200);
+            }).catch(function(e) {});
+        }
+    }
+    
+    function fadeOut(audio, duration, delay) {
+        delay = delay || 0;
+        setTimeout(function() {
+            var startVolume = audio.volume;
+            var startTime = Date.now();
+            var fadeInterval = setInterval(function() {
+                var elapsed = Date.now() - startTime;
+                var progress = elapsed / duration;
+                if (progress >= 1) {
+                    audio.volume = 0;
+                    audio.pause();
+                    audio.currentTime = 0;
+                    clearInterval(fadeInterval);
+                } else {
+                    audio.volume = startVolume * (1 - progress);
+                }
+            }, 50);
+        }, delay);
+    }
+    
+    function openGarage() {
+        var overlay = document.getElementById('garageOverlay');
+        var car = document.getElementById('garageCar');
+        var logoBtn = document.getElementById('heroLogoBtn');
+        overlay.classList.add('active');
+        car.classList.add('show');
+        logoBtn.classList.add('moved');
+        isGarageOpen = true;
+        sessionStorage.setItem('garageOpen', 'true');
+        playOpenSound();
+        if (themeSwitchTimeout) clearTimeout(themeSwitchTimeout);
+        themeSwitchTimeout = setTimeout(function() {
+            setLightTheme();
+        }, 1500);
+    }
+    
+    function closeGarage() {
+        var overlay = document.getElementById('garageOverlay');
+        var car = document.getElementById('garageCar');
+        var logoBtn = document.getElementById('heroLogoBtn');
+        overlay.classList.remove('active');
+        car.classList.remove('show');
+        logoBtn.classList.remove('moved');
+        isGarageOpen = false;
+        sessionStorage.setItem('garageOpen', 'false');
+        playCloseSound();
+        if (themeSwitchTimeout) clearTimeout(themeSwitchTimeout);
+        themeSwitchTimeout = setTimeout(function() {
+            setDarkTheme();
+        }, 500);
+    }
+    
+    function toggleGarage(event) {
+        event.stopPropagation();
+        if (isGarageOpen) {
+            closeGarage();
+        } else {
+            openGarage();
+        }
+    }
+    
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && isGarageOpen) {
+            closeGarage();
+        }
+    });
+
+        // Восстановление состояния при загрузке главной
+    (function() {
+        if (sessionStorage.getItem('garageOpen') === 'true') {
+            var overlay = document.getElementById('garageOverlay');
+            var car = document.getElementById('garageCar');
+            var logoBtn = document.getElementById('heroLogoBtn');
+            if (overlay && car && logoBtn) {
+                overlay.classList.add('active');
+                car.classList.add('show');
+                logoBtn.classList.add('moved');
+                isGarageOpen = true;
+            }
+        }
+    })();
+</script>
+
+
+{% endblock %}

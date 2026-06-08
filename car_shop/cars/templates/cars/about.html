@@ -1,0 +1,386 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Контакты - Магазин поддержанных автомобилей{% endblock %}
+
+{% block extra_css %}
+<style>
+    .contact-hero {
+        background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+        padding: 60px 0;
+        margin-bottom: 48px;
+        text-align: center;
+        transition: all 0.4s ease;
+    }
+    
+    .contact-hero h1 {
+        font-size: 40px;
+        font-weight: 800;
+        color: #ffffff;
+        margin-bottom: 12px;
+    }
+    
+    .contact-hero p {
+        font-size: 16px;
+        color: rgba(255,255,255,0.7);
+    }
+    
+    .contact-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.5fr;
+        gap: 32px;
+        margin-bottom: 48px;
+    }
+    
+    .contact-info-card {
+        background: var(--bg-card);
+        border-radius: var(--radius);
+        padding: 28px;
+        border: 1px solid var(--border);
+        transition: all 0.4s ease;
+    }
+    
+    .contact-info-card h2 {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 24px;
+        padding-bottom: 14px;
+        border-bottom: 2px solid var(--border);
+    }
+    
+    .contact-item {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 20px;
+        padding: 14px;
+        border-radius: var(--radius-sm);
+        transition: all 0.4s ease;
+        background: var(--bg);
+    }
+    
+    .contact-item:hover {
+        background: var(--bg-card);
+    }
+    
+    .contact-item-icon {
+        width: 48px;
+        height: 48px;
+        background: var(--btn-bg);
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--btn-text);
+        font-size: 20px;
+        flex-shrink: 0;
+        transition: all 0.4s ease;
+    }
+    
+    .contact-item-content h4 {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 4px;
+    }
+    
+    .contact-item-content p {
+        font-size: 14px;
+        color: var(--text-secondary);
+        line-height: 1.5;
+    }
+    
+    .contact-item-content a {
+        color: var(--text);
+        text-decoration: none;
+    }
+    
+    .contact-item-content a:hover {
+        text-decoration: underline;
+    }
+    
+    .map-section {
+        background: var(--bg-card);
+        border-radius: var(--radius);
+        padding: 28px;
+        border: 1px solid var(--border);
+        transition: all 0.4s ease;
+    }
+    
+    .map-section h2 {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 20px;
+        padding-bottom: 14px;
+        border-bottom: 2px solid var(--border);
+    }
+    
+    #map {
+        width: 100%;
+        height: 450px;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+    }
+    
+    .shops-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 16px;
+        margin-top: 20px;
+        max-height: 450px;
+        overflow-y: auto;
+    }
+    
+    .shop-card {
+        padding: 16px;
+        background: var(--bg);
+        border-radius: var(--radius-sm);
+        border: 2px solid var(--border);
+        transition: all 0.4s ease;
+        cursor: pointer;
+    }
+    
+    .shop-card:hover {
+        border-color: var(--text);
+        background: var(--bg-card);
+    }
+    
+    .shop-card h4 {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 8px;
+    }
+    
+    .shop-card p {
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin-bottom: 4px;
+    }
+    
+    .shop-card .shop-badge {
+        display: inline-block;
+        padding: 3px 10px;
+        background: var(--btn-bg);
+        color: var(--btn-text);
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 600;
+        margin-top: 8px;
+    }
+    
+    .feedback-section {
+        background: var(--bg-card);
+        border-radius: var(--radius);
+        padding: 32px;
+        border: 1px solid var(--border);
+        margin-bottom: 48px;
+        transition: all 0.4s ease;
+    }
+    
+    .feedback-section h2 {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 8px;
+    }
+    
+    .feedback-section .subtitle {
+        color: var(--text-secondary);
+        margin-bottom: 24px;
+        font-size: 14px;
+    }
+    
+    .feedback-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+    
+    .feedback-form .full-width {
+        grid-column: span 2;
+    }
+    
+    .feedback-success {
+        display: none;
+        margin-top: 20px;
+        padding: 16px;
+        background: #e8f5e9;
+        color: #2e7d32;
+        border-radius: var(--radius-sm);
+        text-align: center;
+    }
+    
+    @media (max-width: 768px) {
+        .contact-grid {
+            grid-template-columns: 1fr;
+        }
+        .feedback-form {
+            grid-template-columns: 1fr;
+        }
+        .feedback-form .full-width {
+            grid-column: span 1;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="contact-hero">
+    <div class="container">
+        <h1>Контакты</h1>
+        <p>Свяжитесь с нами любым удобным способом — мы всегда рады помочь</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="contact-grid">
+        <div class="contact-info-card">
+            <h2>Свяжитесь с нами</h2>
+            
+            <div class="contact-item">
+                <div class="contact-item-icon">📞</div>
+                <div class="contact-item-content">
+                    <h4>Телефон</h4>
+                    <p><a href="tel:{{ company.phone }}">{{ company.phone }}</a></p>
+                    <p style="font-size: 12px; margin-top: 2px;">{{ company.work_time }}</p>
+                </div>
+            </div>
+            
+            <div class="contact-item">
+                <div class="contact-item-icon">✉️</div>
+                <div class="contact-item-content">
+                    <h4>Email</h4>
+                    <p><a href="mailto:{{ company.email }}">{{ company.email }}</a></p>
+                    <p style="font-size: 12px; margin-top: 2px;">Техподдержка: {{ company.support_email }}</p>
+                </div>
+            </div>
+            
+            <div class="contact-item">
+                <div class="contact-item-icon">📍</div>
+                <div class="contact-item-content">
+                    <h4>Адрес</h4>
+                    <p>{{ company.legal_address }}</p>
+                </div>
+            </div>
+            
+            <div class="contact-item">
+                <div class="contact-item-icon">🕐</div>
+                <div class="contact-item-content">
+                    <h4>Режим работы</h4>
+                    <p>{{ company.work_time }}</p>
+                </div>
+            </div>
+            
+            <div style="background: var(--bg); border-radius: var(--radius-sm); padding: 16px; margin-top: 20px;">
+                <h4 style="font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 8px;">Реквизиты</h4>
+                <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 4px;">ИНН: {{ company.inn }}</p>
+                <p style="font-size: 13px; color: var(--text-secondary);">ОГРН: {{ company.ogrn }}</p>
+            </div>
+        </div>
+        
+        <div>
+            <div class="map-section" style="margin-bottom: 16px;">
+                <h2>Наши автосалоны</h2>
+                <div id="map"></div>
+            </div>
+            
+            <div class="map-section">
+                <h2>4 автосалона в Москве</h2>
+                <div class="shops-grid">
+                    {% for shop in shops %}
+                    <div class="shop-card" 
+                         data-lat="{{ shop.lat }}" 
+                         data-lng="{{ shop.lng }}" 
+                         data-name="{{ shop.name }}"
+                         onclick="focusOnShop(parseFloat('{{ shop.lat }}'), parseFloat('{{ shop.lng }}'), '{{ shop.name }}')">
+                        <h4>{{ shop.name }}</h4>
+                        <p>📍 {{ shop.address }}</p>
+                        <p>📞 {{ shop.phone }}</p>
+                        <p>🕐 {{ shop.work_time }}</p>
+                        <span class="shop-badge">{{ shop.description }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="feedback-section">
+        <h2>Обратная связь</h2>
+        <p class="subtitle">Остались вопросы? Напишите нам — ответим в течение 30 минут</p>
+        
+        <form class="feedback-form" id="feedback-form" method="post" action="{% url 'feedback_submit' %}">
+            {% csrf_token %}
+            <div>
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--text); font-size: 13px;">Ваше имя *</label>
+                <input type="text" name="name" class="form-control" required placeholder="Иванов Иван">
+            </div>
+            <div>
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--text); font-size: 13px;">Email *</label>
+                <input type="email" name="email" class="form-control" required placeholder="example@mail.ru">
+            </div>
+            <div class="full-width">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--text); font-size: 13px;">Сообщение *</label>
+                <textarea name="message" class="form-control" rows="5" required placeholder="Опишите ваш вопрос..."></textarea>
+            </div>
+            <div class="full-width" style="text-align: center;">
+                <button type="submit" class="btn btn-primary btn-lg">Отправить сообщение</button>
+            </div>
+        </form>
+        <div class="feedback-success" id="feedback-success">
+            ✅ Спасибо! Ваше сообщение отправлено. Мы свяжемся с вами в ближайшее время.
+        </div>
+    </div>
+</div>
+
+<script src="https://api-maps.yandex.ru/2.1/?lang=ru_RU"></script>
+<script>
+    var myMap;
+    
+    function focusOnShop(lat, lng, name) {
+        if (myMap) {
+            myMap.setCenter([lat, lng], 15);
+        }
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof ymaps !== 'undefined') {
+            ymaps.ready(initMap);
+        }
+        
+        document.getElementById('feedback-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var success = document.getElementById('feedback-success');
+            success.style.display = 'block';
+            this.reset();
+            setTimeout(function() {
+                success.style.display = 'none';
+            }, 5000);
+        });
+    });
+    
+    function initMap() {
+        myMap = new ymaps.Map('map', {
+            center: [55.751244, 37.618423],
+            zoom: 10,
+            controls: ['zoomControl', 'fullscreenControl']
+        });
+        
+        var cards = document.querySelectorAll('.shop-card');
+        cards.forEach(function(card) {
+            var lat = parseFloat(card.getAttribute('data-lat'));
+            var lng = parseFloat(card.getAttribute('data-lng'));
+            var name = card.getAttribute('data-name');
+            
+            var placemark = new ymaps.Placemark(
+                [lat, lng],
+                { balloonContent: '<strong>' + name + '</strong>', hintContent: name },
+                { preset: 'islands#darkGreenIcon' }
+            );
+            myMap.geoObjects.add(placemark);
+        });
+    }
+</script>
+{% endblock %}

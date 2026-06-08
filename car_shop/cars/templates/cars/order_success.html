@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Заказ оформлен - Магазин подержанных автомобилей{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 500px; margin: 4rem auto;">
+    <div style="background: #ffffff; border-radius: 4px; border: 1px solid #e0e0e0; text-align: center; padding: 2rem;">
+        <div style="font-size: 3rem; color: #27ae60; margin-bottom: 1rem;">✓</div>
+        <h1 style="color: #2c3e50; margin-bottom: 1rem; font-size: 1.5rem;">Заявка принята</h1>
+        <p style="color: #7f8c8d; margin-bottom: 1.5rem; line-height: 1.6;">
+            Благодарим за обращение. Наш менеджер свяжется с вами в ближайшее время для подтверждения заказа.
+        </p>
+        <a href="{% url 'catalog' %}" class="btn btn-primary">Продолжить покупки</a>
+    </div>
+</div>
+{% endblock %}

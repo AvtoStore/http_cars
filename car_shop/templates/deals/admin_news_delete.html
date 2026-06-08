@@ -1,0 +1,15 @@
+{% extends 'deals/admin_base.html' %}
+
+{% block title %}Удалить новость{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2>Удалить новость?</h2>
+    <p>Вы уверены, что хотите удалить новость <strong>{{ news.title }}</strong>?</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Да, удалить</button>
+        <a href="{% url 'admin_news' %}" class="btn btn-warning">Отмена</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Регистрация - Магазин подержанных автомобилей{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 480px; margin: 60px auto;">
+    <div style="background: var(--bg-card); border-radius: var(--radius-lg); padding: 40px; border: 1px solid var(--gray-200); box-shadow: var(--shadow-lg);">
+        <div style="text-align: center; margin-bottom: 32px;">
+            <div style="width: 60px; height: 60px; background: linear-gradient(135deg, var(--accent), var(--accent-light)); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 16px; box-shadow: 0 8px 20px rgba(232, 120, 74, 0.3);">
+                ✨
+            </div>
+            <h1 style="font-size: 24px; font-weight: 700; color: var(--gray-900);">Регистрация</h1>
+            <p style="color: var(--gray-500); font-size: 14px; margin-top: 6px;">Создайте аккаунт для покупок</p>
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            {% if form.errors %}
+            <div style="background: #FFEBEE; color: #C62828; padding: 12px 16px; border-radius: var(--radius-sm); margin-bottom: 20px; font-size: 13px; border: 1px solid #FFCDD2;">
+                {% for field, errors in form.errors.items %}
+                    {% for error in errors %}
+                        {{ error }}<br>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            {% for field in form %}
+            <div style="margin-bottom: 18px;">
+                <label style="display: block; margin-bottom: 6px; font-weight: 600; color: var(--gray-900); font-size: 13px;">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                <small style="color: var(--gray-500); font-size: 11px; display: block; margin-top: 4px;">{{ field.help_text }}</small>
+                {% endif %}
+            </div>
+            {% endfor %}
+            
+            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; justify-content: center;">
+                Зарегистрироваться
+            </button>
+        </form>
+        
+        <div style="text-align: center; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--gray-200);">
+            <p style="color: var(--gray-500); font-size: 13px;">
+                Уже есть аккаунт? 
+                <a href="{% url 'login' %}" style="color: var(--accent); text-decoration: none; font-weight: 600;">Войти</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

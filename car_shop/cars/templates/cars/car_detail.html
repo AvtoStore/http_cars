@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% load car_filters %}
+
+{% block title %}{{ car.brand.name }} {{ car.model }} - Магазин подержанных автомобилей{% endblock %}
+
+{% block content %}
+<div class="container" style="margin: 32px auto;">
+    <div style="background: var(--bg-card); border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--gray-200);">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; padding: 40px;">
+            <div>
+                {% if car.image %}
+                <img src="{{ car.image.url }}" alt="{{ car.brand.name }} {{ car.model }}" style="width: 100%; border-radius: var(--radius);">
+                {% else %}
+                <div style="height: 400px; background: var(--gray-100); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-size: 64px;">🚗</div>
+                {% endif %}
+            </div>
+            
+            <div>
+                <div style="margin-bottom: 4px; color: var(--gray-500); font-size: 14px;">{{ car.get_origin_display }}</div>
+                <h1 style="font-size: 32px; font-weight: 700; color: var(--gray-900); margin-bottom: 8px;">{{ car.brand.name }} {{ car.model }}</h1>
+                <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 20px;">
+                    <div style="font-size: 16px; color: #D4A825;">★ {{ car.average_rating }}</div>
+                    <span style="color: var(--gray-500);">•</span>
+                    <span style="color: var(--gray-500);">{{ car.reviews_count }} отзывов</span>
+                    <span style="color: var(--gray-500);">•</span>
+                    <span style="color: var(--gray-500);">{{ car.year }} год</span>
+                </div>
+                
+                <div style="margin: 24px 0;">
+                    {% if car.discount > 0 %}
+                    <div style="display: flex; align-items: baseline; gap: 12px;">
+                        <span style="font-size: 36px; font-weight: 800; color: var(--gray-900);">{{ car.final_price|format_price }} ₽</span>
+                        <span style="text-decoration: line-through; color: var(--gray-400); font-size: 20px;">{{ car.price|format_price }} ₽</span>
+                        <span style="background: var(--gray-900); color: white; padding: 4px 12px; border-radius: 20px; font-size: 14px; font-weight: 600;">-{{ car.discount }}%</span>
+                    </div>
+                    {% else %}
+                    <span style="font-size: 36px; font-weight: 800; color: var(--gray-900);">{{ car.price|format_price }} ₽</span>
+                    {% endif %}
+                </div>
+                
+                <div style="background: var(--gray-50); border-radius: var(--radius); padding: 20px; margin: 20px 0;">
+                    <h3 style="margin-bottom: 16px; font-size: 16px;">Характеристики</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 14px;">
+                        <div><span style="color: var(--gray-500);">Тип кузова:</span> <strong>{{ car.get_body_type_display }}</strong></div>
+                        <div><span style="color: var(--gray-500);">Цвет:</span> <strong>{{ car.color }}</strong></div>
+                        <div><span style="color: var(--gray-500);">Двигатель:</span> <strong>{{ car.engine_volume }} л</strong></div>
+                        <div><span style="color: var(--gray-500);">КПП:</span> <strong>{{ car.get_transmission_display }}</strong></div>
+                        <div><span style="color: var(--gray-500);">Пробег:</span> <strong>{{ car.mileage|format_price }} км</strong></div>
+                        <div><span style="color: var(--gray-500);">Тип:</span> <strong>{{ car.get_origin_display }}</strong></div>
+                    </div>
+                </div>
+                
+                <div style="margin: 20px 0;">
+                    <h3 style="margin-bottom: 8px; font-size: 16px;">Описание</h3>
+                    <p style="color: var(--gray-600); line-height: 1.8;">{{ car.description }}</p>
+                </div>
+                
+                {% if car.is_sold %}
+                <div style="background: var(--gray-500); color: white; padding: 16px; text-align: center; border-radius: var(--radius); font-weight: 600;">АВТОМОБИЛЬ ПРОДАН</div>
+                {% else %}
+                <a href="{% url 'buy_car' car.id %}" class="btn btn-primary btn-lg" style="width: 100%; justify-content: center;">Оформить заказ</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Отзывы -->
+    <div class="reviews-section">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+            <h2 style="font-size: 24px; font-weight: 700;">Отзывы ({{ reviews.count }})</h2>
+            <div class="rating-display">
+                <span style="color: #D4A825; font-size: 24px;">★</span>
+                <span class="rating-big">{{ car.average_rating }}</span>
+            </div>
+        </div>
+        
+        {% if user.is_authenticated %}
+        <div style="background: var(--bg-card); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 24px; margin-bottom: 24px;">
+            <h3 style="margin-bottom: 16px;">Оставить отзыв</h3>
+            <form method="post">
+                {% csrf_token %}
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500;">Ваша оценка</label>
+                    <div class="star-rating" style="display: flex; gap: 4px;">
+                        {% for i in "12345" %}
+                        <label style="cursor: pointer; font-size: 28px; color: #ddd; transition: color 0.2s;">
+                            <input type="radio" name="rating" value="{{ forloop.counter }}" required style="display: none;">★
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500;">Текст отзыва</label>
+                    <textarea name="text" class="form-control" rows="4" placeholder="Поделитесь вашим опытом..." style="resize: none; min-height: 100px; max-height: 300px;"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Отправить отзыв</button>
+            </form>
+        </div>
+        {% else %}
+        <div style="background: var(--bg-card); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 24px; margin-bottom: 24px; text-align: center;">
+            <p style="color: var(--gray-500);">Авторизуйтесь, чтобы оставить отзыв</p>
+            <a href="/deals/auth/login/?next={{ request.path }}" class="btn btn-outline" style="margin-top: 12px;">Войти</a>
+        </div>
+        {% endif %}
+        
+        {% for review in reviews %}
+        <div class="review-card">
+            <div class="review-header">
+                <div class="review-avatar">{{ review.user.username|first|upper }}</div>
+                <div>
+                    <strong>{{ review.user.username }}</strong>
+                    <div class="review-stars">
+                        {% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}
+                    </div>
+                </div>
+                <span style="margin-left: auto; color: var(--gray-400); font-size: 13px;">{{ review.created_at|date:"d.m.Y" }}</span>
+            </div>
+            <p class="review-text">{{ review.text }}</p>
+        </div>
+        {% empty %}
+        <div style="background: var(--bg-card); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 48px; text-align: center;">
+            <p style="color: var(--gray-400);">Пока нет отзывов. Будьте первым!</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var starLabels = document.querySelectorAll('.star-rating label');
+    starLabels.forEach(function(label, index) {
+        label.addEventListener('click', function() {
+            starLabels.forEach(function(l) { l.style.color = '#ddd'; });
+            for (var i = 0; i <= index; i++) { starLabels[i].style.color = '#D4A825'; }
+        });
+    });
+});
+</script>
+{% endblock %}

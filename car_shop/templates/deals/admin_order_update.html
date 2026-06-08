@@ -1,0 +1,45 @@
+{% extends 'deals/admin_base.html' %}
+
+{% block title %}Изменить статус заказа #{{ order.id }}{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Заказ #{{ order.id }}</h1>
+
+<div class="form-container">
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>Автомобиль</label>
+            <input type="text" value="{{ order.car.brand.name }} {{ order.car.model }}" class="form-control" disabled>
+        </div>
+        <div class="form-group">
+            <label>Клиент</label>
+            <input type="text" value="{{ order.customer_name }}" class="form-control" disabled>
+        </div>
+        <div class="form-group">
+            <label>Email</label>
+            <input type="text" value="{{ order.customer_email }}" class="form-control" disabled>
+        </div>
+        <div class="form-group">
+            <label>Телефон</label>
+            <input type="text" value="{{ order.customer_phone|default:'Не указан' }}" class="form-control" disabled>
+        </div>
+        <div class="form-group">
+            <label>Статус</label>
+            <select name="status" class="form-control">
+                {% for value, label in order.STATUS_CHOICES %}
+                <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Примечания</label>
+            <textarea name="notes" class="form-control" rows="4">{{ order.notes }}</textarea>
+        </div>
+        <div class="actions">
+            <button type="submit" class="btn btn-success">Сохранить</button>
+            <a href="{% url 'admin_orders' %}" class="btn btn-warning">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

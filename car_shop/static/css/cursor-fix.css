@@ -1,0 +1,25 @@
+* {
+    caret-color: #000000 !important;
+}
+
+input,
+textarea,
+select,
+.form-control {
+    caret-color: #000000 !important;
+}
+
+input:focus,
+textarea:focus,
+select:focus,
+.form-control:focus {
+    caret-color: #000000 !important;
+    outline: none !important;
+}
+
+input::selection,
+textarea::selection,
+.form-control::selection {
+    background: #000000 !important;
+    color: #ffffff !important;
+}

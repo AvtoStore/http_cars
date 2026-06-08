@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ news.title }} - Магазин подержанных автомобилей{% endblock %}
+
+{% block extra_css %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<style>
+    [data-theme="dark"] article {
+        background: #2a2a2a !important;
+    }
+    [data-theme="dark"] article h1,
+    [data-theme="dark"] article h3,
+    [data-theme="dark"] article p,
+    [data-theme="dark"] article span,
+    [data-theme="dark"] article strong {
+        color: #ffffff !important;
+    }
+    [data-theme="dark"] .short-desc-box {
+        background: #333 !important;
+        border-left-color: #ffffff !important;
+    }
+    [data-theme="dark"] .short-desc-box p {
+        color: #ffffff !important;
+    }
+    [data-theme="dark"] #comments-list strong {
+        color: #ffffff !important;
+    }
+    [data-theme="dark"] #comments-list p {
+        color: #cccccc !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="margin: 2rem auto; max-width: 900px;">
+    <article style="background: var(--bg-card); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); transition: all 0.4s ease;">
+        {% if news.image %}
+        <img src="{{ news.image.url }}" alt="{{ news.title }}" style="width: 100%; max-height: 400px; object-fit: cover;">
+        {% else %}
+        <div style="height: 300px; background: linear-gradient(135deg, #1a1a1a 0%, #333 100%); display: flex; align-items: center; justify-content: center;">
+            <h1 style="color: #ffffff; font-size: 2rem; padding: 2rem; text-align: center;">{{ news.title }}</h1>
+        </div>
+        {% endif %}
+        
+        <div style="padding: 2rem;">
+            <div style="margin-bottom: 1.5rem;">
+                <h1 style="color: var(--text); font-size: 2rem; margin-bottom: 1rem;">{{ news.title }}</h1>
+                <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; color: var(--text-secondary); font-size: 0.875rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem;">
+                    <span>📅 {{ news.created_at|date:"d.m.Y" }}</span>
+                    <span>✍️ {{ news.author }}</span>
+                    <span>👁 {{ news.views }} просмотров</span>
+                    <span id="likes-count">❤ {{ news.likes.count }}</span>
+                </div>
+            </div>
+            
+            <div class="short-desc-box" style="background: var(--bg); padding: 1rem 1.5rem; border-left: 3px solid var(--btn-bg); margin-bottom: 1.5rem; border-radius: 4px; transition: all 0.4s ease;">
+                <p style="color: var(--text); font-style: italic; margin: 0; font-size: 1rem;">{{ news.short_description }}</p>
+            </div>
+            
+            <div style="color: var(--text); line-height: 1.8; font-size: 1rem; margin-bottom: 2rem;">
+                {{ news.content|linebreaks }}
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-bottom: 2rem;">
+                <button id="like-button" class="btn {% if user_liked %}btn-liked{% else %}btn-outline{% endif %}" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                    <span>❤</span>
+                    <span id="like-text">{% if user_liked %}Нравится{% else %}Нравится{% endif %}</span>
+                </button>
+            </div>
+            
+            <div>
+                <h3 style="color: var(--text); margin-bottom: 1rem;">Комментарии ({{ comments.count }})</h3>
+                
+                {% if user.is_authenticated %}
+                <div style="background: var(--bg); padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1.5rem; transition: all 0.4s ease;">
+                    <form id="comment-form">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <textarea name="text" class="form-control" rows="3" placeholder="Напишите ваш комментарий..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="margin-top: 0.5rem;">Отправить комментарий</button>
+                    </form>
+                </div>
+                {% else %}
+                <div style="background: var(--bg); padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1.5rem; text-align: center; transition: all 0.4s ease;">
+                    <p style="color: var(--text-secondary);">Авторизуйтесь, чтобы оставить комментарий</p>
+                    <a href="/deals/auth/login/?next={{ request.path }}" class="btn btn-primary">Войти</a>
+                </div>
+                {% endif %}
+                
+                <div id="comments-list">
+                    {% for comment in comments %}
+                    <div style="border-bottom: 1px solid var(--border); padding: 1rem 0;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <strong style="color: var(--text);">{{ comment.user.username }}</strong>
+                            <span style="color: var(--text-secondary); font-size: 0.75rem;">{{ comment.created_at|date:"d.m.Y H:i" }}</span>
+                        </div>
+                        <p style="color: var(--text-secondary); margin: 0; line-height: 1.6;">{{ comment.text }}</p>
+                    </div>
+                    {% empty %}
+                    <p style="color: var(--text-secondary); text-align: center; padding: 2rem;">Пока нет комментариев. Будьте первым!</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </article>
+    
+    <div style="text-align: center; margin-top: 2rem;">
+        <a href="{% url 'news_list' %}" class="btn btn-outline">← Назад к новостям</a>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    $('#like-button').click(function() {
+        $.ajax({
+            url: '{% url "like_news" news.id %}',
+            type: 'POST',
+            data: {
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            success: function(data) {
+                $('#likes-count').html('❤ ' + data.likes_count);
+                if (data.liked) {
+                    $('#like-button').removeClass('btn-outline').addClass('btn-liked');
+                    $('#like-text').text('Мне нравится');
+                } else {
+                    $('#like-button').removeClass('btn-liked').addClass('btn-outline');
+                    $('#like-text').text('Нравится');
+                }
+            }
+        });
+    });
+    
+    $('#comment-form').submit(function(e) {
+        e.preventDefault();
+        $.ajax({
+            url: '{% url "add_comment" news.id %}',
+            type: 'POST',
+            data: {
+                'text': $('textarea[name="text"]').val(),
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            success: function(data) {
+                if (data.success) {
+                    var commentHtml = '<div style="border-bottom: 1px solid var(--border); padding: 1rem 0;">' +
+                        '<div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">' +
+                        '<strong style="color: var(--text);">' + data.comment.username + '</strong>' +
+                        '<span style="color: var(--text-secondary); font-size: 0.75rem;">' + data.comment.created_at + '</span>' +
+                        '</div>' +
+                        '<p style="color: var(--text-secondary); margin: 0; line-height: 1.6;">' + data.comment.text + '</p>' +
+                        '</div>';
+                    
+                    if ($('#comments-list p').length && $('#comments-list p').text().includes('Пока нет комментариев')) {
+                        $('#comments-list').html(commentHtml);
+                    } else {
+                        $('#comments-list').prepend(commentHtml);
+                    }
+                    $('textarea[name="text"]').val('');
+                }
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

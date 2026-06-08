@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load car_filters %}
+
+{% block title %}Каталог - Магазин подержанных автомобилей{% endblock %}
+
+{% block content %}
+<div class="container" style="margin: 32px auto;">
+    <h1 style="font-size: 32px; font-weight: 700; margin-bottom: 8px;">Каталог автомобилей</h1>
+    <p style="color: var(--gray-500); margin-bottom: 24px;">Найдите идеальный автомобиль с помощью фильтров</p>
+    
+    <form method="get" class="filter-bar">
+        <div class="filter-group">
+            <label>Поиск</label>
+            <input type="text" name="search" value="{{ form.search.value|default:'' }}" placeholder="Марка или модель">
+        </div>
+        
+        <div class="filter-group">
+            <label>Происхождение</label>
+            <select name="origin">
+                {% for value, label in form.origin.field.choices %}
+                <option value="{{ value }}" {% if form.origin.value == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label>Тип кузова</label>
+            <select name="body_type">
+                {% for value, label in form.body_type.field.choices %}
+                <option value="{{ value }}" {% if form.body_type.value == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label>Цена от (₽)</label>
+            <input type="number" name="min_price" value="{{ form.min_price.value|default:'' }}" placeholder="0">
+        </div>
+        
+        <div class="filter-group">
+            <label>Цена до (₽)</label>
+            <input type="number" name="max_price" value="{{ form.max_price.value|default:'' }}" placeholder="10 000 000">
+        </div>
+        
+        <div class="filter-group" style="display: flex; gap: 10px; align-items: flex-end; min-width: auto; flex: 0 0 auto;">
+            <button type="submit" class="btn btn-primary btn-sm">Применить</button>
+            <a href="{% url 'catalog' %}" class="btn btn-outline btn-sm">Сбросить</a>
+        </div>
+    </form>
+    
+    {% if cars %}
+    <div class="car-grid">
+        {% for car in cars %}
+        <div class="car-card">
+            <a href="{% url 'car_detail' car.id %}" style="text-decoration: none; color: inherit;">
+                <div class="car-card-image">
+                    {% if car.image %}
+                    <img src="{{ car.image.url }}" alt="{{ car.brand.name }} {{ car.model }}">
+                    {% else %}
+                    <div style="height: 100%; background: var(--gray-200); display: flex; align-items: center; justify-content: center; font-size: 48px;">🚗</div>
+                    {% endif %}
+                    {% if car.discount > 0 %}
+                    <div class="car-card-badge">-{{ car.discount }}%</div>
+                    {% endif %}
+                </div>
+                <div class="car-card-body">
+                    <div class="car-card-title">{{ car.brand.name }} {{ car.model }}</div>
+                    <div class="car-card-details">
+                        {{ car.year }} год • {{ car.mileage|format_price }} км • {{ car.get_body_type_display }}
+                    </div>
+                    <div class="car-card-details">
+                        {{ car.get_origin_display }} • {{ car.get_transmission_display }}
+                    </div>
+                    <div class="car-card-price">
+                        {{ car.final_price|format_price }} ₽
+                        {% if car.discount > 0 %}
+                        <span class="old">{{ car.price|format_price }} ₽</span>
+                        {% endif %}
+                    </div>
+                    <div style="font-size: 13px; color: #D4A825;">
+                        ★ {{ car.average_rating }} ({{ car.reviews_count }} отзывов)
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="background: var(--white); border-radius: var(--radius); padding: 48px; text-align: center; border: 1px solid var(--gray-200);">
+        <div style="font-size: 48px; margin-bottom: 12px;">🔍</div>
+        <p style="color: var(--gray-500);">По вашему запросу автомобилей не найдено</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

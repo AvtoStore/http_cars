@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Вход - Магазин подержанных автомобилей{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 450px; margin: 60px auto;">
+    <div style="background: var(--bg-card); border-radius: var(--radius-lg); padding: 40px; border: 1px solid var(--gray-200); box-shadow: var(--shadow-lg);">
+        <div style="text-align: center; margin-bottom: 32px;">
+            <div style="width: 60px; height: 60px; background: linear-gradient(135deg, var(--accent), var(--accent-light)); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 16px; box-shadow: 0 8px 20px rgba(232, 120, 74, 0.3);">🔑</div>
+            <h1 style="font-size: 24px; font-weight: 700; color: var(--gray-900);">Вход в аккаунт</h1>
+            <p style="color: var(--gray-500); font-size: 14px; margin-top: 6px;">Войдите, чтобы совершать покупки</p>
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            {% if form.errors %}
+            <div style="background: #FFEBEE; color: #C62828; padding: 12px 16px; border-radius: var(--radius-sm); margin-bottom: 20px; font-size: 13px; border: 1px solid #FFCDD2;">Неверный логин или пароль</div>
+            {% endif %}
+            <div style="margin-bottom: 18px;">
+                <label style="display: block; margin-bottom: 6px; font-weight: 600; color: var(--gray-900); font-size: 13px;">{{ form.username.label }}</label>
+                {{ form.username }}
+            </div>
+            <div style="margin-bottom: 24px;">
+                <label style="display: block; margin-bottom: 6px; font-weight: 600; color: var(--gray-900); font-size: 13px;">{{ form.password.label }}</label>
+                {{ form.password }}
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; justify-content: center;">Войти</button>
+        </form>
+        <div style="text-align: center; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--gray-200);">
+            <p style="color: var(--gray-500); font-size: 13px;">Нет аккаунта? <a href="{% url 'register' %}" style="color: var(--accent); text-decoration: none; font-weight: 600;">Зарегистрироваться</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'deals/admin_base.html' %}
+
+{% block title %}Сообщение #{{ feedback.id }}{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Сообщение #{{ feedback.id }}</h1>
+
+<div class="form-container" style="max-width: 700px;">
+    <div class="info-box">
+        <p><strong>От:</strong> {{ feedback.name }}</p>
+        <p><strong>Email:</strong> <a href="mailto:{{ feedback.email }}" style="color: #000000; text-decoration: underline; font-weight: 500;">{{ feedback.email }}</a></p>
+        <p><strong>Дата:</strong> {{ feedback.created_at|date:"d.m.Y H:i" }}</p>
+        <p><strong>Текущий статус:</strong> {{ feedback.get_status_display }}</p>
+    </div>
+    
+    <div class="info-box" style="margin-bottom: 24px;">
+        <p><strong>Сообщение:</strong></p>
+        <p style="white-space: pre-wrap; margin-top: 12px; line-height: 1.7; color: #1a1a1a;">{{ feedback.message }}</p>
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>Изменить статус</label>
+            <select name="status" class="form-control">
+                {% for value, label in feedback.STATUS_CHOICES %}
+                <option value="{{ value }}" {% if feedback.status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="actions">
+            <button type="submit" class="btn btn-success">Сохранить</button>
+            <a href="{% url 'admin_feedback' %}" class="btn btn-warning">Назад</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

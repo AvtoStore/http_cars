@@ -1,0 +1,39 @@
+{% extends 'deals/admin_base.html' %}
+
+{% block title %}Отзыв #{{ review.id }}{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Отзыв #{{ review.id }}</h1>
+
+<div class="form-container">
+    <div style="background: #f8f9fa; padding: 16px; border-radius: 8px; margin-bottom: 20px;">
+        <p><strong>Автомобиль:</strong> {{ review.car.brand.name }} {{ review.car.model }}</p>
+        <p><strong>Пользователь:</strong> {{ review.user.username }}</p>
+        <p><strong>Оценка:</strong> 
+            <span style="color: #FFD700;">
+                {% for i in "12345" %}
+                {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                {% endfor %}
+            </span>
+        </p>
+        <p><strong>Текст:</strong> {{ review.text }}</p>
+        <p><strong>Дата:</strong> {{ review.created_at|date:"d.m.Y H:i" }}</p>
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>Статус</label>
+            <select name="status" class="form-control">
+                {% for value, label in review.STATUS_CHOICES %}
+                <option value="{{ value }}" {% if review.status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="actions">
+            <button type="submit" class="btn btn-success">Сохранить</button>
+            <a href="{% url 'admin_reviews' %}" class="btn btn-warning">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Доступ запрещён - Магазин подержанных автомобилей</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #131C26;
+            color: #E0E4E8;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .error-container {
+            text-align: center;
+            padding: 48px;
+            max-width: 500px;
+        }
+        
+        .error-emoji {
+            font-size: 120px;
+            margin-bottom: 24px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .error-code {
+            font-size: 72px;
+            font-weight: 800;
+            color: #E8784A;
+            margin-bottom: 8px;
+            letter-spacing: -2px;
+        }
+        
+        .error-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #FFFFFF;
+            margin-bottom: 12px;
+        }
+        
+        .error-message {
+            font-size: 15px;
+            color: #8B95A5;
+            line-height: 1.6;
+            margin-bottom: 32px;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #E8784A, #F0986C);
+            color: white;
+            box-shadow: 0 4px 12px rgba(232, 120, 74, 0.25);
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #D1653A, #E8784A);
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 8px 24px rgba(232, 120, 74, 0.35);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #253040;
+            color: #8B95A5;
+        }
+        
+        .btn-outline:hover {
+            border-color: #E8784A;
+            color: #E8784A;
+            background: rgba(232, 120, 74, 0.05);
+            transform: translateY(-2px) scale(1.02);
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <div class="error-emoji">😢</div>
+        <div class="error-code">403</div>
+        <div class="error-title">Доступ запрещён</div>
+        <div class="error-message">
+            К сожалению, у вас нет прав для доступа к админ-панели.<br>
+            Эта зона доступна только администраторам сайта.
+        </div>
+        <div class="buttons">
+            <a href="/" class="btn btn-primary">🏠 На главную</a>
+            <a href="/deals/auth/login/" class="btn btn-outline">🔑 Войти как администратор</a>
+        </div>
+    </div>
+</body>
+</html>
